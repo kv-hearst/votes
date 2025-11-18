@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House vote</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://unpkg.com/intersection-observer@0.5.1/intersection-observer.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/scrollama/3.2.0/scrollama.min.js"></script>
+
+    <style>
+        @font-face {
+        font-family:"effra";
+        src:url("https://use.typekit.net/af/bc093c/00000000000000007735fd41/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3") format("woff2"),url("https://use.typekit.net/af/bc093c/00000000000000007735fd41/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3") format("woff"),url("https://use.typekit.net/af/bc093c/00000000000000007735fd41/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3") format("opentype");
+        font-display:auto;font-style:normal;font-weight:400;font-stretch:normal;
+    }
+    
+    @font-face {
+        font-family:"effra";
+        src:url("https://use.typekit.net/af/c0864f/00000000000000007735fd3d/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff2"),url("https://use.typekit.net/af/c0864f/00000000000000007735fd3d/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("woff"),url("https://use.typekit.net/af/c0864f/00000000000000007735fd3d/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n7&v=3") format("opentype");
+        font-display:auto;font-style:normal;font-weight:700;font-stretch:normal;
+    }
+    
+    @font-face {
+        font-family: "effra";
+        src: url("https://use.typekit.net/af/[font-id]/00000000000000007735fd[xx]/30/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3") format("woff2"),
+            url("https://use.typekit.net/af/[font-id]/00000000000000007735fd[xx]/30/d?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3") format("woff"),
+            url("https://use.typekit.net/af/[font-id]/00000000000000007735fd[xx]/30/a?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=i4&v=3") format("opentype");
+        font-display: auto;
+        font-style: italic;
+        font-weight: 400;
+        font-stretch: normal;
+    }
+    
+    @font-face {
+        font-family: 'Effra-Regular';
+        src: local('effra');
+        font-weight: 400;
+        font-style: normal;
+    }
+    
+    @font-face {
+        font-family: 'Effra-Bold';
+        src: local('effra');
+        font-weight: 700;
+        font-style: normal;
+    }
+    
+    @font-face {
+        font-family: 'Effra';
+        src: local('effra');
+        font-weight: 400;
+        font-style: italic;
+    }
+    
+    @font-face {
+        font-family: 'Effra-Italic';
+        src: local('effra');
+        font-weight: 400;
+        font-style: italic;
+    }
+    
+    .source-sans-3-light {
+        font-family: "Source Sans 3", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 300;
+        font-style: normal;
+    }
+    
+    .source-sans-3-regular {
+        font-family: "Source Sans 3", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+    }
+    
+    .source-sans-3-bold {
+        font-family: "Source Sans 3", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 700;
+        font-style: normal;
+    }
+      
+    </style>
+
+    <style>
+        body {
+        font-family: 'Effra', sans-serif;
+        margin: 0 auto;
+       
+    }
+    .main-container {
+        margin: 0 auto;   
+        font-family: 'source-sans-pr-regular', Arial, Helvetica, sans-serif;
+        padding: 10px;
+    }
+
+    #sort-button {
+        margin-top: 20px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+
+        gap: 10px;
+        background-color: whitesmoke;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+        }
+    
+    #sort-button:hover {
+        background-color: lightgray;
+        
+    }
+    #viz {
+        margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .footer {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        text-align: center;
+    }
+    .tooltip {
+        position: absolute;
+        text-align: left;
+        padding: 8px;
+        font-size: 12px;
+        background: white;
+        color: black;
+        border-radius: 4px;
+        pointer-events: none;
+        opacity: 0;
+    }
+
+    </style>
+
+    
+</head>
+<body>
+<div class="main-container">
+    <button id="sort-button">Sort by Vote</button>
+    <div id="viz"></div>
+    
+</div>
+
+
+<script>
+     
+    // d3 dimensions
+    var width = 400;
+    var height = 900;
+    var bubbleRadius = 5;
+    var bubbleSpacing = 2;
+    var columns = 10; // Define columns for grid layout
+    
+    var data = [];
+    var isSorted = false;
+    
+    // create d3 environment
+    var svg = d3.select('#viz')
+        .append('svg')
+        .attr('width', width)
+        .attr('height', height)
+        .append('g');
+    console.log('svg created');
+    
+    // Create tooltip
+    var tooltip = d3.select("body")
+        .append("div")
+        .attr("class", "tooltip")
+        .style("opacity", 0);
+    
+    var partyColors = {
+        'Democratic': '#0054C2',
+        'Republican': '#AD1820',
+        'Independent': '#D5770B'
+    };
+    
+    d3.csv('sample.csv').then(loadData)
+    
+    function loadData(csvData) {
+        data = csvData;
+        console.log(data);
+    
+        createBubbles(data, false);
+    }
+    
+    function sortByVote() {
+    isSorted = !isSorted;
+
+    // Remove existing labels
+    svg.selectAll(".vote-label").remove();
+    svg.selectAll(".party-breakdown").remove();
+
+    if (isSorted) {
+        var groupedData = d3.group(data, d => d.Vote);
+        var votes = ['Yea', 'Nay', 'Not Voting', 'Present'];
+
+        var voteLabel = {
+            'Yea': 'Yes',
+            'Nay': 'No',
+            'Not Voting': 'Not Voting',
+            'Present': 'Present'
+        }
+    
+        var sortedData = [];
+        var clusterSize = 50;
+        var clusterSpacing = 15;
+        var labelHeight = 40; // Increased to accommodate party breakdown
+        var columnWidth = (columns * (bubbleRadius * 2 + bubbleSpacing)) + 10;
+
+        // Find the vote with the most count
+        var maxCount = 0;
+        var maxVote = '';
+        votes.forEach(function(vote) {
+            var voteGroup = groupedData.get(vote);
+            if (voteGroup && voteGroup.length > maxCount) {
+                maxCount = voteGroup.length;
+                maxVote = vote;
+            }
+        });
+
+        votes.forEach(function(vote, voteIndex) {
+            var voteGroup = groupedData.get(vote);
+            if (!voteGroup || voteGroup.length === 0)
+                return;
+
+            // Sort the vote group by party
+            var partyOrder = {'Republican': 1, 'Democratic': 2, 'Independent': 3};
+            voteGroup.sort((a, b) => (partyOrder[a.Party] || 99) - (partyOrder[b.Party] || 99));
+
+            var columnXOffset = voteIndex * columnWidth;
+
+            // Count party breakdown
+            var partyCounts = {
+                'Republican': 0,
+                'Democratic': 0,
+                'Independent': 0
+            };
+            voteGroup.forEach(function(d) {
+                if (partyCounts.hasOwnProperty(d.Party)) {
+                    partyCounts[d.Party]++;
+                }
+            });
+
+            // Check if this is the max vote
+            var isMax = (vote === maxVote);
+            
+            // Add label - only bold if it's the max
+            svg.append("text")
+                .attr("class", "vote-label")
+                .attr("x", columnXOffset)
+                .attr("y", 15)
+                .style("font-weight", isMax ? "bold" : "normal")
+                .style("font-size", isMax ? "16px" : "14px")
+                .style("fill", "#333")
+                .text(voteLabel[vote] + " (" + voteGroup.length + ")");
+
+            // Add party breakdown
+            var breakdownY = 30;
+            var breakdownX = columnXOffset;
+            
+            // Republican count
+            if (partyCounts['Republican'] > 0) {
+                svg.append("text")
+                    .attr("class", "party-breakdown")
+                    .attr("x", breakdownX)
+                    .attr("y", breakdownY)
+                    .style("font-size", "11px")
+                    .style("fill", partyColors['Republican'])
+                    .style("font-weight", "normal")
+                    .text("R: " + partyCounts['Republican']);
+                breakdownX += 40;
+            }
+            
+            // Democratic count
+            if (partyCounts['Democratic'] > 0) {
+                svg.append("text")
+                    .attr("class", "party-breakdown")
+                    .attr("x", breakdownX)
+                    .attr("y", breakdownY)
+                    .style("font-size", "11px")
+                    .style("fill", partyColors['Democratic'])
+                    .style("font-weight", "normal")
+                    .text("D: " + partyCounts['Democratic']);
+                breakdownX += 40;
+            }
+            
+            // Independent count
+            if (partyCounts['Independent'] > 0) {
+                svg.append("text")
+                    .attr("class", "party-breakdown")
+                    .attr("x", breakdownX)
+                    .attr("y", breakdownY)
+                    .style("font-size", "11px")
+                    .style("fill", partyColors['Independent'])
+                    .style("font-weight", "normal")
+                    .text("I: " + partyCounts['Independent']);
+            }
+
+            // Calculate positions for this group with clustering
+            voteGroup.forEach(function(d, i) {
+                var clusterIndex = Math.floor(i / clusterSize);
+                var positionInCluster = i % clusterSize;
+                
+                var clusterOffset = clusterIndex * clusterSpacing;
+                var rowsBeforeCluster = clusterIndex * Math.ceil(clusterSize / columns);
+                
+                d._sortedX = columnXOffset + (positionInCluster % columns) * (bubbleRadius * 2 + bubbleSpacing) + bubbleRadius;
+                d._sortedY = labelHeight + clusterOffset + 
+                             (rowsBeforeCluster + Math.floor(positionInCluster / columns)) * (bubbleRadius * 2 + bubbleSpacing) + 
+                             bubbleRadius;
+            });
+
+            sortedData = sortedData.concat(Array.from(voteGroup));
+        });
+
+        createBubbles(sortedData, true);
+    } else {
+        createBubbles(data, false);
+    }
+}
+    function createBubbles(dataset, sorted) {
+        svg.selectAll('circle')
+            .data(dataset, d => d.Representative) // Key function for object constancy
+            .join('circle')
+            .attr('r', bubbleRadius)
+            .attr('fill', d => partyColors[d.Party] || '#999')
+            .attr('stroke', '#fff')
+            .attr('stroke-width', 1)
+            .style("cursor", "pointer")
+            .on("mouseover", function(event, d){
+                d3.select(this)
+                    .transition()
+                    .duration(200)
+                    .style("opacity", 0.7);
+                
+                // Show tooltip
+                tooltip.transition()
+                    .duration(200)
+                    .style("opacity", .9);
+    
+                tooltip.html("<strong>" + d.Representative + "</strong><br/>" +
+                             "Party: " + d.Party + "<br/>" +
+                             "State: " + d.State + "<br/>" +
+                             "Vote: " + d.Vote)
+                    .style("left", (event.pageX + 10) + "px")
+                    .style("top", (event.pageY - 28) + "px");
+            })
+            .on("mouseout", function(event, d){
+                d3.select(this)
+                    .transition()
+                    .duration(200)
+                    .style("opacity", 1);
+                
+                // Hide tooltip
+                tooltip.transition()
+                    .duration(500)
+                    .style("opacity", 0);
+            })
+            .transition()
+            .duration(750)
+            .attr('cx', (d, i) => sorted ? d._sortedX : (i % columns) * (bubbleRadius * 2 + bubbleSpacing) + bubbleRadius)
+            .attr('cy', (d, i) => sorted ? d._sortedY : Math.floor(i / columns) * (bubbleRadius * 2 + bubbleSpacing) + bubbleRadius);
+    }
+
+    d3.select("#sort-button").on("click", function() {
+        sortByVote();
+
+        d3.select(this).text(isSorted ? "Unsort" : "Sort by Vote");
+    });
+    
+</script>
+
+</body>
+</html>
